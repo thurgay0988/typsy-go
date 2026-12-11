@@ -1,0 +1,35 @@
+name: Prepare local receipt OCR
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/prepare-ocr.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Download pinned OCR packages without running package scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          mkdir -p vendor/ocr
+          for spec in 'tesseract.js@6.0.1' 'tesseract.js-core@6.0.0' '@tesseract.js-data/eng@1.0.0' '@tesseract.js-data/chi_sim@1.0.0'; do
+            dir="$(mktemp -d "$tmp/pkg.XXXXXX")"
+            (cd "$dir" && npm pack --ignore-scripts "$spec" --silent > tarname && tar -xzf "$(cat tarname)")
+            case "$spec" in
+              tesseract.js@*) cp "$dir/package/dist/tesseract.min.js" "$dir/package/dist/worker.min.js" vendor/ocr/; cp "$dir/package/LICENSE"* vendor/ocr/LICENSE-tesseract-js ;;
+              tesseract.js-core@*) cp "$dir/package/"*.wasm "$dir/package/"*.wasm.js vendor/ocr/; cp "$dir/package/LICENSE"* vendor/ocr/LICENSE-core ;;
+              *) cp "$dir/package/4.0.0_best_int/"*.traineddata.gz vendor/ocr/ ;;
+            esac
+          done
+          git add vendor/ocr
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Vendor pinned English and Chinese receipt OCR assets'
+          git push origin HEAD:main
