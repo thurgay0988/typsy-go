@@ -1,13 +1,13 @@
-const CACHE='typsy-go-shell-v10', OCR='typsy-go-ocr-v1';
+const CACHE='typsy-go-shell-v11', OCR='typsy-go-ocr-v1';
 const FILES=['./manifest.webmanifest','./icon-192.png','./icon-512.png','./logo.webp'];
 const OCR_FILES=["./vendor/ocr/tesseract.min.js","./vendor/ocr/worker.min.js","./vendor/ocr/tesseract-core-lstm.wasm.js","./vendor/ocr/tesseract-core-lstm.wasm","./vendor/ocr/eng.traineddata.gz","./vendor/ocr/chi_sim.traineddata.gz"];
 const shellURL=new URL('./index.html',self.registration.scope).href;
 const rootURL=new URL('./',self.registration.scope).href;
-async function validShell(res){return res.ok&&(res.headers.get('content-type')||'').includes('text/html')&&(await res.clone().text()).includes('App version 9 · Apple Live Text support');}
+async function validShell(res){return res.ok&&(res.headers.get('content-type')||'').includes('text/html')&&(await res.clone().text()).includes('App version 10 · Simplified travel journal');}
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
  const res=await fetch(shellURL,{cache:'no-store'});
- if(!await validShell(res))throw Error('Version 9 shell not available');
+ if(!await validShell(res))throw Error('Version 10 shell not available');
  await c.put(shellURL,res.clone());await c.put(rootURL,res);
  await c.addAll(FILES.map(p=>new Request(new URL(p,self.registration.scope),{cache:'reload'})));
  await self.skipWaiting();
