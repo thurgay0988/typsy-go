@@ -1,6 +1,6 @@
 {
-  "name": "TYpsY GO! V10 Test",
-  "short_name": "TYpsY V10 Test",
+  "name": "TYpsY GO! V10",
+  "short_name": "TYpsY GO!",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
